@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -60,6 +60,46 @@
             background: linear-gradient(90deg, var(--primary), var(--secondary));
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
             transition: width 0.1s linear;
+        }
+
+        #langToggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1001;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            gap: 2px;
+        }
+
+        #langToggle button {
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #langToggle button:hover {
+            color: #ffffff;
+        }
+
+        #langToggle button.active {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
         }
 
         #message {
@@ -185,6 +225,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
 
         .players-info {
@@ -215,105 +256,227 @@
 <body>
     <div id="container">
         <div id="progress"></div>
+        <div id="langToggle" role="group" aria-label="Language">
+            <button type="button" data-lang="en">EN</button>
+            <button type="button" data-lang="pt">PT</button>
+        </div>
         <div id="message"></div>
         <div id="inputContainer">
             <input autofocus type="number" id="inputValue" value="1" min="1">
-            <button id="inputConfirm">Confirmar</button>
+            <button id="inputConfirm">Confirm</button>
         </div>
     </div>
 
     <script>
-        const palavras = [
-            "pá", "aro", "baú", "dvd", "fax", "fio", "giz", "ímã", "pia", "véu",
-            "arco", "base", "bata", "beca", "bidê", "bóia", "bola", "boné", "bota", "cabo",
-            "cama", "cano", "capa", "cera", "chip", "clip", "cola", "cone", "cruz", "cuia",
-            "dado", "divã", "elmo", "faca", "fita", "gibi", "grua", "iate", "ioiô", "laço",
-            "lata", "leme", "lira", "lona", "luva", "maca", "maiô", "mala", "meia", "mesa",
-            "mola", "oboé", "odre", "pino", "pipa", "pneu", "pote", "puff", "rack", "ralo",
-            "rede", "remo", "roda", "rodo", "saia", "sino", "sofá", "taça", "taco", "tear",
-            "tela", "toga", "tuba", "urna", "vaso", "vela", "xale", "ábaco", "adaga", "agogô",
-            "álbum", "anzol", "apito", "arpão", "baixo", "balão", "balsa", "banco", "banjo", "batom",
-            "berço", "blusa", "blush", "boina", "bolsa", "bomba", "bongô", "botão", "broca", "bucha",
-            "buquê", "burca", "caixa", "calça", "canga", "canoa", "carta", "cesta", "cetro", "chave",
-            "clava", "cocar", "cofre", "coifa", "conga", "corda", "cuíca", "dardo", "dedal", "disco",
-            "draga", "facão", "farda", "fogão", "foice", "forma", "forno", "funil", "fuzil", "gaita",
-            "ganzá", "garfo", "gesso", "gloss", "gorro", "harpa", "jarra", "jeans", "kunai", "lacre",
-            "lança", "lápis", "laquê", "lenço", "lente", "leque", "livro", "lousa", "manta", "modem",
-            "moeda", "motor", "mouse", "mural", "ofurô", "órgão", "papel", "parca", "pasta", "pedal",
-            "pente", "piano", "pilão", "pinça", "pires", "placa", "pluma", "pódio", "porta", "prato",
-            "quepe", "radar", "rádio", "rédea", "régua", "rifle", "rímel", "rolha", "sabão", "sabre",
-            "serra", "short", "spray", "sunga", "sutiã", "tábua", "talco", "tampa", "tanga", "telha",
-            "tênis", "terno", "tiara", "toldo", "touca", "trave", "trono", "tumba", "varal", "vidro",
-            "viola", "zíper", "abajur", "agenda", "agulha", "alarme", "alaúde", "aljava", "âncora", "anilha",
-            "antena", "balaio", "barril", "bastão", "batina", "batuta", "bazuca", "bíblia", "bicama", "biombo",
-            "biruta", "bolero", "boneca", "bornal", "botina", "brinco", "broche", "buzina", "cabide", "caixão",
-            "cajado", "cálice", "calota", "camisa", "caneca", "caneta", "cantil", "canudo", "capelo", "cartão",
-            "casaco", "caxixi", "chapéu", "cinzel", "coador", "colcha", "coldre", "colete", "colher", "cômoda",
-            "concha", "crachá", "cutelo", "diário", "dominó", "enxada", "escova", "escudo", "espada", "espeto",
-            "estaca", "estojo", "fagote", "fivela", "flauta", "flecha", "formão", "frasco", "fronha", "gaiola",
-            "gancho", "gaveta", "grelha", "hélice", "jaleco", "janela", "lajota", "lâmina", "lençol", "luneta",
-            "lustre", "maracá", "mastro", "míssil", "óculos", "pacote", "paletó", "panela", "papete", "pérola",
-            "peruca", "peteca", "pijama", "pincel", "pipeta", "planta", "pomada", "poster", "punhal", "quadro",
-            "rabeca", "rodapé", "sapato", "sirene", "sombra", "suéter", "talher", "tambor", "tanque", "tapete",
-            "tatame", "tecido", "tigela", "tijolo", "toalha", "tobogã", "troféu", "trompa", "túnica", "violão",
-            "webcam", "xícara", "acetona", "aldrava", "algodão", "alicate", "amuleto", "andador", "andaime", "antolho",
-            "aquário", "armário", "azulejo", "balança", "baleiro", "bambolê", "bandana", "baqueta", "barraca", "batente",
-            "bateria", "beliche", "bengala", "bigorna", "bilhete", "biquíni", "bisturi", "cadarço", "cadeado", "cadeira",
-            "caderno", "caixote", "camafeu", "capacho", "cápsula", "carimbo", "carpeta", "cartola", "catraca", "celular",
-            "ceroula", "charuto", "chicote", "chimbal", "chinelo", "chupeta", "colchão", "coleira", "colírio", "collant",
-            "confete", "convite", "corneta", "cornija", "corpete", "cortina", "coturno", "cristal", "echarpe", "edredom",
-            "enxoval", "esmalte", "espelho", "espiral", "esponja", "estátua", "estribo", "flâmula", "foguete", "fosgate",
-            "freezer", "fusível", "galocha", "garrafa", "granada", "gravata", "haltere", "incenso", "jangada", "jaqueta",
-            "lã de aço", "lâmpada", "lampião", "lixeira", "machado", "malhete", "maquete", "marreta", "martelo", "medalha",
-            "miçanga", "mochila", "monitor", "mordaça", "navalha", "orelhão", "origami", "palheta", "pantufa", "pêndulo",
-            "peneira", "penhoar", "perfume", "pistola", "pochete", "polaina", "porta cd", "prancha", "puxador", "quimono",
-            "ralador", "raquete", "rastelo", "relógio", "retrato", "revista", "rosário", "saleiro", "sanfona", "scanner",
-            "seringa", "serrote", "smoking", "talisca", "tamanco", "teclado", "tesoura", "torpedo", "turbina", "vasilha",
-            "violino", "viseira", "vitrola", "volante", "zabumba", "abafador", "alfinete", "almofada", "apagador", "aparador",
-            "armadura", "asa delta", "autorama", "baioneta", "bandeira", "bandolim", "banqueta", "barbante", "berimbau", "bilboquê",
-            "binóculo", "boleador", "bombacha", "borracha", "cabresto", "caçarola", "cachecol", "cachimbo", "calcinha", "camburão",
-            "caminhão", "camiseta", "camisola", "canivete", "capacete", "captador", "carretel", "carrinho", "carteira", "castiçal",
-            "cavalete", "chaleira", "charango", "chaveiro", "chocalho", "chuteira", "chuveiro", "cisterna", "claquete", "cobertor",
-            "compasso", "conduíte", "corsário", "cotonete", "diamante", "disquete", "elástico", "envelope", "escopeta", "esfregão",
-            "espátula", "esquadro", "estilete", "etiqueta", "exaustor", "fantasia", "fantoche", "faqueiro", "farolete", "ferrolho",
-            "fichário", "frigobar", "fruteira", "gabinete", "gangorra", "grinalda", "guitarra", "hidrante", "holofote", "ingresso",
-            "isqueiro", "leiteira", "lembrete", "maçaneta", "maçarico", "manequim", "manivela", "megafone", "molheira", "molinete",
-            "monóculo", "mouse pad", "narguilé", "notebook", "ombreira", "palmilha", "pandeiro", "parafina", "parafuso", "patinete",
-            "pé de pato", "pen drive", "persiana", "picareta", "piercing", "pingente", "poltrona", "ponteiro", "pregador", "presilha",
-            "projétil", "pulseira", "ratoeira", "revólver", "roteador", "sabonete", "sandália", "saxofone", "secadora", "semáforo",
-            "sombrero", "tamborim", "tarracha", "telefone", "torneira", "tridente", "trombone", "trompete", "turbante", "uniforme",
-            "vassoura", "xilofone", "adaptador", "aerofólio", "agulheiro", "amaciante", "ampulheta", "aquecedor", "armadilha", "assadeira",
-            "bafômetro", "bagageiro", "balaclava", "balaústre", "batedeira", "betoneira", "bomba de ar", "bracelete", "brinquedo", "cabideiro",
-            "caderneta", "cafeteira", "caldeirão", "candeeiro", "caneleira", "carrilhão", "cassetete", "catapulta", "catavento", "clarinete",
-            "comedouro", "corretivo", "crucifixo", "espanador", "ferradura", "ferrorama", "figurinha", "filmadora", "fio dental", "furadeira",
-            "geladeira", "giz de cera", "gramofone", "guirlanda", "interfone", "joelheira", "lamparina", "lancheira", "lapiseira", "luminária",
-            "mamadeira", "mangueira", "marionete", "meia calça", "microfone", "minissaia", "paliteiro", "parabrisa", "pé de cabra", "podadeira",
-            "poncheira", "queijeira", "ralo de pia", "reco-reco", "relicário", "repelente", "sabão em pó", "saladeira", "salto alto", "sapateira",
-            "sapatilha", "sombrinha", "tabuleiro", "televisão", "trampolim", "triângulo", "vídeo game", "abotoadura", "açucareiro", "basculante",
-            "bola de gude", "borrifador", "bronzeador", "bumerangue", "caixa de som", "calçadeira", "calibrador", "candelabro", "cantoneira", "carretilha",
-            "cavaquinho", "cinta-liga", "colchonete", "computador", "cubo mágico", "delineador", "detergente", "espadrilha", "espartilho", "espingarda",
-            "estandarte", "estilingue", "farinheiro", "ferramenta", "focinheira", "frasqueira", "frigideira", "galheteiro", "gel fixador", "grampeador",
-            "guarda-sol", "guardanapo", "guilhotina", "hidratante", "impressora", "jardineira", "lantejoula", "lápis de cor", "lixa de unha", "luva de boxe",
-            "mata-mosca", "mimeógrafo", "novelo de lã", "olho mágico", "pano de chão", "para-raios", "paraquedas", "pergaminho", "periscópio", "perna de pau",
-            "pipoqueira", "pó compacto", "prateleira", "refratário", "retrovisor", "revisteiro", "serpentina", "soco inglês", "sorveteira", "telescópio",
-            "termômetro", "torradeira", "triturador", "ventilador", "violoncelo", "zarabatana", "alto falante", "amortecedor", "arco e flecha", "castanholas",
-            "cavalo de pau", "chave de boca", "chave de roda", "colher de pau", "contrabaixo", "cotoveleira", "desodorante", "despertador", "escapamento", "escavadeira",
-            "escumadeira", "esparadrapo", "fita adesiva", "fita cassete", "fogão a lenha", "forma de gelo", "gargantilha", "lápis de olho", "lápis labial", "micro-ondas",
-            "microscópio", "mosquiteiro", "munhequeira", "nebulizador", "óculos de sol", "pano de prato", "penteadeira", "pisca-pisca", "rádio amador", "rasteirinha",
-            "rede de pesca", "rolo de massa", "saboneteira", "saca-rolhas", "samba canção", "suspensório", "travesseiro", "unha postiça", "bolsa de palha", "bolsa térmica",
-            "botijão de gás", "brilho labial", "cama elástica", "camisa regata", "chave de fenda", "chave inglesa", "coqueteleira", "criado-mudo", "desentupidor", "desinfetante",
-            "escorregador", "estetoscópio", "farol de milha", "filtro de água", "fita isolante", "guarda-chuva", "guarda-roupa", "meia arrastão", "mesa de sinuca", "metralhadora",
-            "papel carbono", "pulverizador", "quebra-nozes", "relógio de sol", "sanduicheira", "toalha de mesa", "tornozeleira", "transferidor", "tubo de ensaio", "vídeo cassete",
-            "água sanitária", "alicate de unha", "árvore de natal", "aspirador de pó", "bola de boliche", "camisa de força", "carrinho de mão", "cerca elétrica", "churrasqueira", "condicionador",
-            "desfibrilador", "estabilizador", "língua de sogra", "palito de dente", "panela de barro", "papel laminado", "quebra-cabeça", "rádio gravador", "retroprojetor", "tinta de cabelo",
-            "vaso sanitário", "abridor de latas", "afiador de facas", "bicho de pelúcia", "cadeira de praia", "cadeira de rodas", "caixa de correio", "caixa de fósforo", "caneta hidrocor", "carrinho de bebê",
-            "colete cervical", "controle remoto", "cortador de unha", "garrafa térmica", "grampo de cabelo", "lente de contato", "liquidificador", "papel higiênico", "porta-retrato", "rede de descanso",
-            "relógio de pulso", "saco de plástico", "serra elétrica", "cadeira elétrica", "carrinho de feira", "cartão de crédito", "cartão de memória", "cartucho de tinta", "cortador de grama", "marcador de texto",
-            "mesa de ping-pong", "palito de fósforo", "panela de pressão", "secador de cabelo", "abridor de garrafa", "antena parabólica", "apontador de lápis", "cadeira de balanço", "carrinho de rolimã", "chapinha de cabelo",
-            "cinto de segurança", "curvador de cílios", "detector de metais", "esfigmomanômetro", "espremedor de alho", "máquina de costura", "marcador de página", "multiprocessador", "ventilador de teto", "caixa registradora",
-            "depilador elétrico", "máscara de mergulho", "máscara de oxigênio", "perfurador de papel", "prendedor de cabelo", "protetor auricular", "escorredor de pratos", "espremedor de frutas", "esteira ergométrica", "extintor de incêndio",
-            "ferro de passar roupa", "máquina fotográfica", "aparelho ortodôntico", "carregador de celular", "chapéu de aniversário", "máquina de lavar louça", "máquina de lavar roupa", "escorredor de macarrão", "carteira de habilitação", "máquina de datilografar"
-        ];
+        const i18n = {
+            en: {
+                htmlLang: "en",
+                confirm: "Confirm",
+                tapHint: "Tap to continue",
+                titleSubtitle: "Tap to set up",
+                howManyPlayers: "How many players?",
+                howManyImpostors: "How many impostors?",
+                invalidNumber: (v) => `Invalid number: "${v}"`,
+                minPlayers: "Minimum of 2 players!",
+                minImpostors: "Minimum of 1 impostor!",
+                maxImpostors: (max) => `Maximum of ${max} impostors!`,
+                playersLabel: "Players",
+                impostorsLabel: "Impostors",
+                tapToStart: "Tap to start",
+                playerTurn: (n) => `Player ${n}`,
+                tapToReveal: "Tap to reveal",
+                impostor: "Impostor",
+                nextPlayer: "Next player",
+                goodGame: "Have fun!"
+            },
+            pt: {
+                htmlLang: "pt-BR",
+                confirm: "Confirmar",
+                tapHint: "Clique para continuar",
+                titleSubtitle: "Clique para configurar",
+                howManyPlayers: "Quantos jogadores?",
+                howManyImpostors: "Quantos impostores?",
+                invalidNumber: (v) => `Número inválido: "${v}"`,
+                minPlayers: "Mínimo de 2 jogadores!",
+                minImpostors: "Mínimo de 1 impostor!",
+                maxImpostors: (max) => `Máximo de ${max} impostores!`,
+                playersLabel: "Jogadores",
+                impostorsLabel: "Impostores",
+                tapToStart: "Clique para iniciar",
+                playerTurn: (n) => `Jogador ${n}`,
+                tapToReveal: "Clique para revelar",
+                impostor: "Impostor",
+                nextPlayer: "Próximo jogador",
+                goodGame: "Bom jogo!"
+            }
+        };
+
+        const wordLists = {
+            en: [
+                "shovel", "hoop", "chest", "wire", "chalk", "magnet", "sink", "veil", "bow", "robe",
+                "buoy", "ball", "cap", "boot", "cable", "bed", "pipe", "cape", "wax", "chip",
+                "clip", "glue", "cone", "cross", "dice", "couch", "helmet", "knife", "tape", "comic",
+                "crane", "yacht", "yo-yo", "ribbon", "can", "rudder", "harp", "tarp", "glove", "stretcher",
+                "swimsuit", "suitcase", "sock", "table", "spring", "oboe", "pin", "kite", "tire", "jar",
+                "rack", "drain", "net", "oar", "wheel", "squeegee", "skirt", "bell", "sofa", "goblet",
+                "bat", "loom", "canvas", "toga", "tuba", "urn", "vase", "candle", "shawl", "abacus",
+                "dagger", "album", "fishhook", "whistle", "harpoon", "bass", "balloon", "raft", "bench", "banjo",
+                "lipstick", "crib", "blouse", "beret", "purse", "pump", "bongo", "button", "drill", "sponge",
+                "bouquet", "box", "pants", "canoe", "letter", "basket", "scepter", "key", "club", "safe",
+                "rope", "dart", "thimble", "disc", "machete", "uniform", "stove", "sickle", "oven", "funnel",
+                "rifle", "harmonica", "fork", "cast", "beanie", "pitcher", "jeans", "spear", "pencil", "scarf",
+                "lens", "hand fan", "book", "chalkboard", "blanket", "modem", "coin", "engine", "mouse", "mural",
+                "organ", "paper", "folder", "pedal", "comb", "piano", "mortar", "tweezers", "saucer", "sign",
+                "feather", "podium", "door", "plate", "radar", "radio", "ruler", "mascara", "cork", "soap",
+                "saber", "saw", "shorts", "spray", "board", "lid", "tile", "sneaker", "suit", "tiara",
+                "awning", "hoodie", "goalpost", "throne", "tomb", "clothesline", "glass", "viola", "zipper", "lamp",
+                "planner", "needle", "alarm", "lute", "quiver", "anchor", "antenna", "barrel", "baton", "bazooka",
+                "bible", "bunk bed", "windsock", "doll", "earring", "brooch", "horn", "hanger", "coffin", "staff",
+                "chalice", "hubcap", "shirt", "mug", "pen", "canteen", "straw", "card", "coat", "hat",
+                "chisel", "strainer", "quilt", "holster", "vest", "spoon", "dresser", "shell", "badge", "cleaver",
+                "diary", "domino", "hoe", "brush", "shield", "sword", "skewer", "stake", "pencil case", "bassoon",
+                "buckle", "flute", "arrow", "bottle", "pillowcase", "cage", "hook", "drawer", "grill", "propeller",
+                "lab coat", "window", "blade", "bedsheet", "spyglass", "chandelier", "maraca", "mast", "missile", "glasses",
+                "package", "blazer", "pot", "sandal", "pearl", "wig", "pajamas", "paintbrush", "pipette", "plant",
+                "poster", "painting", "shoe", "siren", "sweater", "drum", "tank", "rug", "fabric", "bowl",
+                "brick", "towel", "slide", "trophy", "french horn", "tunic", "guitar", "webcam", "teacup", "cotton",
+                "pliers", "amulet", "walker", "scaffold", "aquarium", "wardrobe", "scale", "hula hoop", "bandana", "drumstick",
+                "tent", "battery", "cane", "anvil", "ticket", "bikini", "scalpel", "shoelace", "padlock", "chair",
+                "notebook", "crate", "doormat", "capsule", "stamp", "top hat", "turnstile", "phone", "cigar", "whip",
+                "cymbal", "flip-flop", "pacifier", "mattress", "collar", "confetti", "envelope", "trumpet", "curtain", "combat boot",
+                "crystal", "duvet", "nail polish", "mirror", "statue", "stirrup", "pennant", "rocket", "freezer", "fuse",
+                "rain boot", "grenade", "necktie", "dumbbell", "incense", "jacket", "lightbulb", "lantern", "trash can", "axe",
+                "mallet", "sledgehammer", "hammer", "medal", "bead", "backpack", "monitor", "razor", "payphone", "origami",
+                "guitar pick", "slipper", "pendulum", "sieve", "perfume", "pistol", "fanny pack", "surfboard", "doorknob", "kimono",
+                "grater", "racket", "rake", "clock", "portrait", "magazine", "rosary", "salt shaker", "accordion", "scanner",
+                "syringe", "handsaw", "tuxedo", "clog", "keyboard", "scissors", "torpedo", "turbine", "violin", "visor",
+                "record player", "steering wheel", "safety pin", "cushion", "eraser", "armor", "hang glider", "bayonet", "flag", "mandolin",
+                "stool", "twine", "binoculars", "rubber band", "casserole", "smoking pipe", "truck", "t-shirt", "pocketknife", "spool",
+                "wallet", "candlestick", "easel", "kettle", "keychain", "rattle", "cleat", "shower", "clapperboard", "compass",
+                "cotton swab", "diamond", "floppy disk", "shotgun", "mop", "spatula", "box cutter", "price tag", "costume", "puppet",
+                "spotlight", "lighter", "mannequin", "crank", "megaphone", "monocle", "mousepad", "laptop", "tambourine", "screw",
+                "scooter", "flipper", "flash drive", "blinds", "pickaxe", "armchair", "clothespin", "hairpin", "bracelet", "mousetrap",
+                "revolver", "router", "saxophone", "dryer", "traffic light", "sombrero", "faucet", "trident", "trombone", "turban",
+                "broom", "xylophone", "adapter", "spoiler", "pincushion", "hourglass", "heater", "baking pan", "balaclava", "mixer",
+                "air pump", "toy", "coat rack", "coffee maker", "cauldron", "shin guard", "nightstick", "catapult", "pinwheel", "clarinet",
+                "crucifix", "feather duster", "horseshoe", "camcorder", "dental floss", "refrigerator", "crayon", "gramophone", "wreath", "intercom",
+                "knee pad", "lunchbox", "mechanical pencil", "baby bottle", "hose", "marionette", "microphone", "miniskirt", "toothpick", "windshield",
+                "crowbar", "pruning shears", "repellent", "high heel", "ballet shoe", "parasol", "board game", "television", "trampoline", "triangle",
+                "game console", "cufflink", "marble", "spray bottle", "boomerang", "speaker", "shoehorn", "candelabra", "ukulele", "yoga mat",
+                "computer", "rubik's cube", "eyeliner", "corset", "slingshot", "frying pan", "stapler", "beach umbrella", "napkin", "guillotine",
+                "printer", "overalls", "sequin", "colored pencil", "nail file", "boxing glove", "flyswatter", "yarn ball", "peephole", "lightning rod",
+                "parachute", "scroll", "periscope", "peg leg", "popcorn maker", "bookshelf", "rearview mirror", "ice cream maker", "telescope", "thermometer",
+                "toaster", "blender", "fan", "cello", "blowgun", "bow and arrow", "castanets", "wrench", "wooden spoon", "double bass",
+                "elbow pad", "deodorant", "alarm clock", "excavator", "skimmer", "bandage", "cassette tape", "ice cube tray", "choker", "microwave",
+                "microscope", "mosquito net", "wristband", "sunglasses", "dish towel", "vanity", "fairy lights", "fishing net", "rolling pin", "corkscrew",
+                "suspenders", "pillow", "straw bag", "cooler bag", "gas cylinder", "tank top", "screwdriver", "cocktail shaker", "nightstand", "plunger",
+                "stethoscope", "water filter", "umbrella", "pool table", "nutcracker", "sundial", "tablecloth", "anklet", "protractor", "test tube",
+                "nail clipper", "christmas tree", "vacuum cleaner", "bowling ball", "straitjacket", "wheelbarrow", "barbecue grill", "defibrillator", "clay pot", "aluminum foil",
+                "jigsaw puzzle", "boombox", "projector", "toilet", "can opener", "knife sharpener", "teddy bear", "beach chair", "wheelchair", "mailbox",
+                "matchbox", "marker", "stroller", "remote control", "thermos", "bobby pin", "contact lens", "toilet paper", "picture frame", "hammock",
+                "wristwatch", "plastic bag", "chainsaw", "shopping cart", "credit card", "memory card", "lawn mower", "highlighter", "ping-pong table", "matchstick",
+                "pressure cooker", "hair dryer", "bottle opener", "satellite dish", "pencil sharpener", "rocking chair", "hair straightener", "seatbelt", "metal detector", "garlic press",
+                "sewing machine", "bookmark", "ceiling fan", "cash register", "diving mask", "oxygen mask", "hole punch", "hair clip", "earplugs", "dish rack",
+                "juicer", "treadmill", "fire extinguisher", "clothes iron", "camera", "braces", "phone charger", "party hat", "dishwasher", "washing machine",
+                "colander", "driver's license", "typewriter", "kaleidoscope", "metronome", "snow globe", "scarecrow", "submarine", "lighthouse", "windmill"
+            ],
+            pt: [
+                "pá", "aro", "baú", "dvd", "fax", "fio", "giz", "ímã", "pia", "véu",
+                "arco", "base", "bata", "beca", "bidê", "bóia", "bola", "boné", "bota", "cabo",
+                "cama", "cano", "capa", "cera", "chip", "clip", "cola", "cone", "cruz", "cuia",
+                "dado", "divã", "elmo", "faca", "fita", "gibi", "grua", "iate", "ioiô", "laço",
+                "lata", "leme", "lira", "lona", "luva", "maca", "maiô", "mala", "meia", "mesa",
+                "mola", "oboé", "odre", "pino", "pipa", "pneu", "pote", "puff", "rack", "ralo",
+                "rede", "remo", "roda", "rodo", "saia", "sino", "sofá", "taça", "taco", "tear",
+                "tela", "toga", "tuba", "urna", "vaso", "vela", "xale", "ábaco", "adaga", "agogô",
+                "álbum", "anzol", "apito", "arpão", "baixo", "balão", "balsa", "banco", "banjo", "batom",
+                "berço", "blusa", "blush", "boina", "bolsa", "bomba", "bongô", "botão", "broca", "bucha",
+                "buquê", "burca", "caixa", "calça", "canga", "canoa", "carta", "cesta", "cetro", "chave",
+                "clava", "cocar", "cofre", "coifa", "conga", "corda", "cuíca", "dardo", "dedal", "disco",
+                "draga", "facão", "farda", "fogão", "foice", "forma", "forno", "funil", "fuzil", "gaita",
+                "ganzá", "garfo", "gesso", "gloss", "gorro", "harpa", "jarra", "jeans", "kunai", "lacre",
+                "lança", "lápis", "laquê", "lenço", "lente", "leque", "livro", "lousa", "manta", "modem",
+                "moeda", "motor", "mouse", "mural", "ofurô", "órgão", "papel", "parca", "pasta", "pedal",
+                "pente", "piano", "pilão", "pinça", "pires", "placa", "pluma", "pódio", "porta", "prato",
+                "quepe", "radar", "rádio", "rédea", "régua", "rifle", "rímel", "rolha", "sabão", "sabre",
+                "serra", "short", "spray", "sunga", "sutiã", "tábua", "talco", "tampa", "tanga", "telha",
+                "tênis", "terno", "tiara", "toldo", "touca", "trave", "trono", "tumba", "varal", "vidro",
+                "viola", "zíper", "abajur", "agenda", "agulha", "alarme", "alaúde", "aljava", "âncora", "anilha",
+                "antena", "balaio", "barril", "bastão", "batina", "batuta", "bazuca", "bíblia", "bicama", "biombo",
+                "biruta", "bolero", "boneca", "bornal", "botina", "brinco", "broche", "buzina", "cabide", "caixão",
+                "cajado", "cálice", "calota", "camisa", "caneca", "caneta", "cantil", "canudo", "capelo", "cartão",
+                "casaco", "caxixi", "chapéu", "cinzel", "coador", "colcha", "coldre", "colete", "colher", "cômoda",
+                "concha", "crachá", "cutelo", "diário", "dominó", "enxada", "escova", "escudo", "espada", "espeto",
+                "estaca", "estojo", "fagote", "fivela", "flauta", "flecha", "formão", "frasco", "fronha", "gaiola",
+                "gancho", "gaveta", "grelha", "hélice", "jaleco", "janela", "lajota", "lâmina", "lençol", "luneta",
+                "lustre", "maracá", "mastro", "míssil", "óculos", "pacote", "paletó", "panela", "papete", "pérola",
+                "peruca", "peteca", "pijama", "pincel", "pipeta", "planta", "pomada", "poster", "punhal", "quadro",
+                "rabeca", "rodapé", "sapato", "sirene", "sombra", "suéter", "talher", "tambor", "tanque", "tapete",
+                "tatame", "tecido", "tigela", "tijolo", "toalha", "tobogã", "troféu", "trompa", "túnica", "violão",
+                "webcam", "xícara", "acetona", "aldrava", "algodão", "alicate", "amuleto", "andador", "andaime", "antolho",
+                "aquário", "armário", "azulejo", "balança", "baleiro", "bambolê", "bandana", "baqueta", "barraca", "batente",
+                "bateria", "beliche", "bengala", "bigorna", "bilhete", "biquíni", "bisturi", "cadarço", "cadeado", "cadeira",
+                "caderno", "caixote", "camafeu", "capacho", "cápsula", "carimbo", "carpeta", "cartola", "catraca", "celular",
+                "ceroula", "charuto", "chicote", "chimbal", "chinelo", "chupeta", "colchão", "coleira", "colírio", "collant",
+                "confete", "convite", "corneta", "cornija", "corpete", "cortina", "coturno", "cristal", "echarpe", "edredom",
+                "enxoval", "esmalte", "espelho", "espiral", "esponja", "estátua", "estribo", "flâmula", "foguete", "fosgate",
+                "freezer", "fusível", "galocha", "garrafa", "granada", "gravata", "haltere", "incenso", "jangada", "jaqueta",
+                "lã de aço", "lâmpada", "lampião", "lixeira", "machado", "malhete", "maquete", "marreta", "martelo", "medalha",
+                "miçanga", "mochila", "monitor", "mordaça", "navalha", "orelhão", "origami", "palheta", "pantufa", "pêndulo",
+                "peneira", "penhoar", "perfume", "pistola", "pochete", "polaina", "porta cd", "prancha", "puxador", "quimono",
+                "ralador", "raquete", "rastelo", "relógio", "retrato", "revista", "rosário", "saleiro", "sanfona", "scanner",
+                "seringa", "serrote", "smoking", "talisca", "tamanco", "teclado", "tesoura", "torpedo", "turbina", "vasilha",
+                "violino", "viseira", "vitrola", "volante", "zabumba", "abafador", "alfinete", "almofada", "apagador", "aparador",
+                "armadura", "asa delta", "autorama", "baioneta", "bandeira", "bandolim", "banqueta", "barbante", "berimbau", "bilboquê",
+                "binóculo", "boleador", "bombacha", "borracha", "cabresto", "caçarola", "cachecol", "cachimbo", "calcinha", "camburão",
+                "caminhão", "camiseta", "camisola", "canivete", "capacete", "captador", "carretel", "carrinho", "carteira", "castiçal",
+                "cavalete", "chaleira", "charango", "chaveiro", "chocalho", "chuteira", "chuveiro", "cisterna", "claquete", "cobertor",
+                "compasso", "conduíte", "corsário", "cotonete", "diamante", "disquete", "elástico", "envelope", "escopeta", "esfregão",
+                "espátula", "esquadro", "estilete", "etiqueta", "exaustor", "fantasia", "fantoche", "faqueiro", "farolete", "ferrolho",
+                "fichário", "frigobar", "fruteira", "gabinete", "gangorra", "grinalda", "guitarra", "hidrante", "holofote", "ingresso",
+                "isqueiro", "leiteira", "lembrete", "maçaneta", "maçarico", "manequim", "manivela", "megafone", "molheira", "molinete",
+                "monóculo", "mouse pad", "narguilé", "notebook", "ombreira", "palmilha", "pandeiro", "parafina", "parafuso", "patinete",
+                "pé de pato", "pen drive", "persiana", "picareta", "piercing", "pingente", "poltrona", "ponteiro", "pregador", "presilha",
+                "projétil", "pulseira", "ratoeira", "revólver", "roteador", "sabonete", "sandália", "saxofone", "secadora", "semáforo",
+                "sombrero", "tamborim", "tarracha", "telefone", "torneira", "tridente", "trombone", "trompete", "turbante", "uniforme",
+                "vassoura", "xilofone", "adaptador", "aerofólio", "agulheiro", "amaciante", "ampulheta", "aquecedor", "armadilha", "assadeira",
+                "bafômetro", "bagageiro", "balaclava", "balaústre", "batedeira", "betoneira", "bomba de ar", "bracelete", "brinquedo", "cabideiro",
+                "caderneta", "cafeteira", "caldeirão", "candeeiro", "caneleira", "carrilhão", "cassetete", "catapulta", "catavento", "clarinete",
+                "comedouro", "corretivo", "crucifixo", "espanador", "ferradura", "ferrorama", "figurinha", "filmadora", "fio dental", "furadeira",
+                "geladeira", "giz de cera", "gramofone", "guirlanda", "interfone", "joelheira", "lamparina", "lancheira", "lapiseira", "luminária",
+                "mamadeira", "mangueira", "marionete", "meia calça", "microfone", "minissaia", "paliteiro", "parabrisa", "pé de cabra", "podadeira",
+                "poncheira", "queijeira", "ralo de pia", "reco-reco", "relicário", "repelente", "sabão em pó", "saladeira", "salto alto", "sapateira",
+                "sapatilha", "sombrinha", "tabuleiro", "televisão", "trampolim", "triângulo", "vídeo game", "abotoadura", "açucareiro", "basculante",
+                "bola de gude", "borrifador", "bronzeador", "bumerangue", "caixa de som", "calçadeira", "calibrador", "candelabro", "cantoneira", "carretilha",
+                "cavaquinho", "cinta-liga", "colchonete", "computador", "cubo mágico", "delineador", "detergente", "espadrilha", "espartilho", "espingarda",
+                "estandarte", "estilingue", "farinheiro", "ferramenta", "focinheira", "frasqueira", "frigideira", "galheteiro", "gel fixador", "grampeador",
+                "guarda-sol", "guardanapo", "guilhotina", "hidratante", "impressora", "jardineira", "lantejoula", "lápis de cor", "lixa de unha", "luva de boxe",
+                "mata-mosca", "mimeógrafo", "novelo de lã", "olho mágico", "pano de chão", "para-raios", "paraquedas", "pergaminho", "periscópio", "perna de pau",
+                "pipoqueira", "pó compacto", "prateleira", "refratário", "retrovisor", "revisteiro", "serpentina", "soco inglês", "sorveteira", "telescópio",
+                "termômetro", "torradeira", "triturador", "ventilador", "violoncelo", "zarabatana", "alto falante", "amortecedor", "arco e flecha", "castanholas",
+                "cavalo de pau", "chave de boca", "chave de roda", "colher de pau", "contrabaixo", "cotoveleira", "desodorante", "despertador", "escapamento", "escavadeira",
+                "escumadeira", "esparadrapo", "fita adesiva", "fita cassete", "fogão a lenha", "forma de gelo", "gargantilha", "lápis de olho", "lápis labial", "micro-ondas",
+                "microscópio", "mosquiteiro", "munhequeira", "nebulizador", "óculos de sol", "pano de prato", "penteadeira", "pisca-pisca", "rádio amador", "rasteirinha",
+                "rede de pesca", "rolo de massa", "saboneteira", "saca-rolhas", "samba canção", "suspensório", "travesseiro", "unha postiça", "bolsa de palha", "bolsa térmica",
+                "botijão de gás", "brilho labial", "cama elástica", "camisa regata", "chave de fenda", "chave inglesa", "coqueteleira", "criado-mudo", "desentupidor", "desinfetante",
+                "escorregador", "estetoscópio", "farol de milha", "filtro de água", "fita isolante", "guarda-chuva", "guarda-roupa", "meia arrastão", "mesa de sinuca", "metralhadora",
+                "papel carbono", "pulverizador", "quebra-nozes", "relógio de sol", "sanduicheira", "toalha de mesa", "tornozeleira", "transferidor", "tubo de ensaio", "vídeo cassete",
+                "água sanitária", "alicate de unha", "árvore de natal", "aspirador de pó", "bola de boliche", "camisa de força", "carrinho de mão", "cerca elétrica", "churrasqueira", "condicionador",
+                "desfibrilador", "estabilizador", "língua de sogra", "palito de dente", "panela de barro", "papel laminado", "quebra-cabeça", "rádio gravador", "retroprojetor", "tinta de cabelo",
+                "vaso sanitário", "abridor de latas", "afiador de facas", "bicho de pelúcia", "cadeira de praia", "cadeira de rodas", "caixa de correio", "caixa de fósforo", "caneta hidrocor", "carrinho de bebê",
+                "colete cervical", "controle remoto", "cortador de unha", "garrafa térmica", "grampo de cabelo", "lente de contato", "liquidificador", "papel higiênico", "porta-retrato", "rede de descanso",
+                "relógio de pulso", "saco de plástico", "serra elétrica", "cadeira elétrica", "carrinho de feira", "cartão de crédito", "cartão de memória", "cartucho de tinta", "cortador de grama", "marcador de texto",
+                "mesa de ping-pong", "palito de fósforo", "panela de pressão", "secador de cabelo", "abridor de garrafa", "antena parabólica", "apontador de lápis", "cadeira de balanço", "carrinho de rolimã", "chapinha de cabelo",
+                "cinto de segurança", "curvador de cílios", "detector de metais", "esfigmomanômetro", "espremedor de alho", "máquina de costura", "marcador de página", "multiprocessador", "ventilador de teto", "caixa registradora",
+                "depilador elétrico", "máscara de mergulho", "máscara de oxigênio", "perfurador de papel", "prendedor de cabelo", "protetor auricular", "escorredor de pratos", "espremedor de frutas", "esteira ergométrica", "extintor de incêndio",
+                "ferro de passar roupa", "máquina fotográfica", "aparelho ortodôntico", "carregador de celular", "chapéu de aniversário", "máquina de lavar louça", "máquina de lavar roupa", "escorredor de macarrão", "carteira de habilitação", "máquina de datilografar"
+            ]
+        };
+
+        const wordPools = {
+            en: [...wordLists.en],
+            pt: [...wordLists.pt]
+        };
 
         const progress = document.getElementById("progress");
         const container = document.getElementById("container");
@@ -321,15 +484,70 @@
         const inputContainer = document.getElementById("inputContainer");
         const inputValue = document.getElementById("inputValue");
         const inputConfirm = document.getElementById("inputConfirm");
+        const langToggle = document.getElementById("langToggle");
+        const langButtons = langToggle.querySelectorAll("button");
 
         let tapHint = null;
+        let currentRender = null;
+
+        function detectInitialLang() {
+            const saved = localStorage.getItem("impostor_lang");
+            if (saved === "en" || saved === "pt") return saved;
+            const nav = (navigator.language || "").toLowerCase();
+            return nav.startsWith("pt") ? "pt" : "en";
+        }
+
+        let currentLang = detectInitialLang();
+
+        function t() {
+            return i18n[currentLang];
+        }
+
+        function setLang(lang) {
+            if (lang !== "en" && lang !== "pt") return;
+            currentLang = lang;
+            localStorage.setItem("impostor_lang", lang);
+            document.documentElement.lang = t().htmlLang;
+            inputConfirm.textContent = t().confirm;
+            langButtons.forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.lang === lang);
+            });
+            if (tapHint && tapHint.style.display !== "none") {
+                tapHint.textContent = t().tapHint;
+            }
+            if (currentRender) {
+                currentRender();
+            }
+        }
+
+        langButtons.forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setLang(btn.dataset.lang);
+            });
+            btn.addEventListener("touchend", (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                setLang(btn.dataset.lang);
+            });
+        });
+
+        setLang(currentLang);
+
+        function setLangToggleVisible(visible) {
+            langToggle.style.display = visible ? "inline-flex" : "none";
+        }
 
         function getRandomInt(max) {
             return Math.floor(Math.random() * max);
         }
 
         function getNewRandomWord() {
-            return palavras.splice(getRandomInt(palavras.length), 1)[0];
+            const pool = wordPools[currentLang];
+            if (pool.length === 0) {
+                pool.push(...wordLists[currentLang]);
+            }
+            return pool.splice(getRandomInt(pool.length), 1)[0];
         }
 
         function generateImpostors(numPlayers, numImpostors) {
@@ -361,13 +579,13 @@
             });
         }
 
-        function showTapHint(text = "Clique para continuar") {
+        function showTapHint() {
             if (!tapHint) {
                 tapHint = document.createElement('div');
                 tapHint.className = 'tap-hint';
                 container.appendChild(tapHint);
             }
-            tapHint.textContent = text;
+            tapHint.textContent = t().tapHint;
             tapHint.style.display = 'flex';
         }
 
@@ -380,14 +598,22 @@
         function waitForUserInteraction() {
             return new Promise((resolve) => {
                 showTapHint();
+                let resolved = false;
 
                 const resolvePromise = () => {
+                    if (resolved) return;
+                    resolved = true;
                     hideTapHint();
                     document.removeEventListener('keydown', onKeydown);
                     document.removeEventListener('click', onClick);
                     document.removeEventListener('touchend', onTouch);
                     resolve('User interacted');
                 };
+
+                const isIgnoredTarget = (target) =>
+                    target === inputValue ||
+                    target === inputConfirm ||
+                    Boolean(target && target.closest && target.closest('#langToggle'));
 
                 const onKeydown = (event) => {
                     if (event.code === 'Space') {
@@ -396,18 +622,19 @@
                 };
 
                 const onClick = (e) => {
-                    if (e.target === inputValue || e.target === inputConfirm) return;
+                    if (isIgnoredTarget(e.target)) return;
                     resolvePromise();
                 };
 
                 const onTouch = (e) => {
-                    if (e.target === inputValue || e.target === inputConfirm) return;
+                    if (isIgnoredTarget(e.target)) return;
+                    e.preventDefault();
                     resolvePromise();
                 };
 
                 document.addEventListener('keydown', onKeydown);
                 document.addEventListener('click', onClick);
-                document.addEventListener('touchend', onTouch);
+                document.addEventListener('touchend', onTouch, { passive: false });
             });
         }
 
@@ -442,13 +669,21 @@
             container.className = theme;
         }
 
-        function showText(theme, html) {
+        function showText(theme, htmlOrFn) {
             setTheme(theme);
-            message.innerHTML = html;
+            if (typeof htmlOrFn === "function") {
+                currentRender = () => {
+                    message.innerHTML = htmlOrFn();
+                };
+                currentRender();
+            } else {
+                currentRender = null;
+                message.innerHTML = htmlOrFn;
+            }
         }
 
-        async function visualNumericPrompt(theme, promptText, min, max, suggestion) {
-            showText(theme, promptText);
+        async function visualNumericPrompt(theme, promptFn, min, max, suggestion) {
+            showText(theme, promptFn);
             inputValue.setAttribute("min", min);
             inputValue.setAttribute("max", max);
             inputValue.value = suggestion || min;
@@ -460,28 +695,37 @@
         }
 
         async function setup() {
-            const p = await visualNumericPrompt("setup", "<span class='emoji'>👥</span>Quantos jogadores?", 2, 20, 6);
+            const p = await visualNumericPrompt(
+                "setup",
+                () => `<span class='emoji'>👥</span>${t().howManyPlayers}`,
+                2, 20, 6
+            );
             const players = parseInt(p);
-            if (isNaN(players)) return [`Número inválido: "${p}"`, null, null];
-            if (players < 2) return ["Mínimo de 2 jogadores!", null, null];
+            if (isNaN(players)) return [t().invalidNumber(p), null, null];
+            if (players < 2) return [t().minPlayers, null, null];
 
-            const i = await visualNumericPrompt("impostor-reveal", "<span class='emoji'>🎭</span>Quantos impostores?", 1, players - 1, 1);
+            const i = await visualNumericPrompt(
+                "impostor-reveal",
+                () => `<span class='emoji'>🎭</span>${t().howManyImpostors}`,
+                1, players - 1, 1
+            );
             const impostors = parseInt(i);
-            if (isNaN(impostors)) return [`Número inválido: "${i}"`, null, null];
-            if (impostors < 1) return ["Mínimo de 1 impostor!", null, null];
-            if (impostors > players - 1) return [`Máximo de ${players - 1} impostores!`, null, null];
+            if (isNaN(impostors)) return [t().invalidNumber(i), null, null];
+            if (impostors < 1) return [t().minImpostors, null, null];
+            if (impostors > players - 1) return [t().maxImpostors(players - 1), null, null];
 
+            setLangToggleVisible(false);
             container.focus();
             showText("ready", `
                 <span class='emoji'>✅</span>
                 <div class="players-info">
                     <div class="stat">
                         <div class="stat-value">${players}</div>
-                        <div class="stat-label">Jogadores</div>
+                        <div class="stat-label">${t().playersLabel}</div>
                     </div>
                     <div class="stat">
                         <div class="stat-value">${impostors}</div>
-                        <div class="stat-label">Impostores</div>
+                        <div class="stat-label">${t().impostorsLabel}</div>
                     </div>
                 </div>
             `);
@@ -490,9 +734,11 @@
         }
 
         async function jogo(n, m) {
-            showText("waiting", "<span class='emoji'>👆</span>Clique para iniciar");
+            setLangToggleVisible(true);
+            showText("waiting", () => `<span class='emoji'>👆</span>${t().tapToStart}`);
             await waitForUserInteraction();
 
+            setLangToggleVisible(false);
             showText("waiting", "<span class='emoji'>⏳</span>");
             await waitForTimeout(1500);
 
@@ -500,11 +746,11 @@
             const impostores = generateImpostors(n, m);
 
             for (let idx = 0; idx < n; idx++) {
-                showText("waiting", `<span class='emoji'>🔒</span>Jogador ${idx + 1}<div class='subtitle'>Clique para revelar</div>`);
+                showText("waiting", `<span class='emoji'>🔒</span>${t().playerTurn(idx + 1)}<div class='subtitle'>${t().tapToReveal}</div>`);
                 await waitForUserInteraction();
 
                 if (impostores[idx]) {
-                    showText("impostor-reveal", "<span class='emoji'>🎭</span>Impostor");
+                    showText("impostor-reveal", `<span class='emoji'>🎭</span>${t().impostor}`);
                     await waitForTimeout(3000);
                 } else {
                     showText("word-reveal", `<span class='emoji'>📝</span>${capitalizeFirstLetter(palavra)}`);
@@ -512,18 +758,19 @@
                 }
 
                 if (idx !== n - 1) {
-                    showText("waiting", "<span class='emoji'>👉</span>Próximo jogador");
+                    showText("waiting", `<span class='emoji'>👉</span>${t().nextPlayer}`);
                     await waitForTimeout(2000);
                 }
             }
 
-            showText("ready", "<span class='emoji'>🎮</span>Bom jogo!");
+            showText("ready", `<span class='emoji'>🎮</span>${t().goodGame}`);
             await waitForTimeout(2500);
         }
 
         (async () => {
             while (true) {
-                showText("waiting", "<span class='emoji'>🎭</span>Impostor<div class='subtitle'>Clique para configurar</div>");
+                setLangToggleVisible(true);
+                showText("waiting", () => `<span class='emoji'>🎭</span>Impostor<div class='subtitle'>${t().titleSubtitle}</div>`);
                 await waitForUserInteraction();
 
                 const [error, players, impostors] = await setup();
