@@ -21,17 +21,17 @@
 
     <style>
         :root {
-            --font-size-base: 14px;
-            --font-size-name: 17px;
-            --font-size-label: 11px;
-            --line-height: 1.65;
+            --font-size-base: 13.5px;
+            --font-size-name: 16px;
+            --font-size-label: 10.5px;
+            --line-height: 1.5;
 
             /* Spacing Scale */
-            --space-xs: 0.25rem;
-            --space-sm: 0.5rem;
-            --space-md: 0.75rem;
-            --space-lg: 1.25rem;
-            --space-xl: 2.25rem;
+            --space-xs: 0.2rem;
+            --space-sm: 0.4rem;
+            --space-md: 0.65rem;
+            --space-lg: 0.95rem;
+            --space-xl: 1.45rem;
 
             /* Minimalist Palette - Light (Default) */
             --color-bg: #ffffff;
@@ -102,7 +102,9 @@
             -webkit-font-smoothing: antialiased;
             max-width: 560px;
             margin: 0 auto;
-            padding: clamp(2.25rem, 6vh, 4.5rem) 1.5rem 3rem;
+            padding: clamp(1.25rem, 4vh, 3.25rem) 1.5rem clamp(1.25rem, 3vh, 2.25rem);
+            display: flex;
+            flex-direction: column;
         }
 
         ::selection {
@@ -133,7 +135,7 @@
             position: absolute;
             left: 0;
             bottom: -1px;
-            width: 36px;
+            width: 34px;
             height: 2px;
             background-color: var(--color-highlight);
         }
@@ -141,22 +143,23 @@
         .header-content h1 {
             font-size: var(--font-size-name);
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.2;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.15rem;
         }
 
         .header-subtitle {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 500;
             color: var(--color-text-dim);
+            line-height: 1.25;
         }
 
         /* Theme Toggle */
         #theme-toggle {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
             background: transparent;
@@ -178,8 +181,8 @@
         }
 
         #theme-toggle svg {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             fill: none;
             stroke: currentColor;
             stroke-width: 2;
@@ -206,6 +209,10 @@
             margin-bottom: var(--space-xl);
         }
 
+        .section:last-of-type {
+            margin-bottom: 0;
+        }
+
         .section h2 {
             font-size: var(--font-size-label);
             font-weight: 700;
@@ -214,14 +221,15 @@
             color: var(--color-text-dim);
             display: flex;
             align-items: center;
-            gap: 0.55rem;
-            margin-bottom: 0.9rem;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+            line-height: 1.2;
         }
 
         .section h2::before {
             content: "";
-            width: 6px;
-            height: 6px;
+            width: 5.5px;
+            height: 5.5px;
             background: var(--color-highlight);
             border-radius: 1px;
             flex-shrink: 0;
@@ -240,7 +248,7 @@
             display: flex;
             justify-content: space-between;
             align-items: baseline;
-            gap: var(--space-sm);
+            gap: 0.4rem;
         }
 
         .item-primary {
@@ -256,19 +264,19 @@
             color: var(--color-text-dim);
             font-weight: 450;
             font-style: italic;
-            margin-left: 0.35rem;
-            font-size: 0.92em;
+            margin-left: 0.3rem;
+            font-size: 0.9em;
         }
 
         .item-sub {
             color: var(--color-text-dim);
-            font-size: 0.92em;
-            margin-top: 0.1rem;
+            font-size: 0.88em;
+            line-height: 1.3;
         }
 
         .item-meta {
             color: var(--color-text-dim);
-            font-size: 0.88em;
+            font-size: 0.86em;
             font-weight: 500;
             font-feature-settings: "tnum";
             white-space: nowrap;
@@ -278,26 +286,26 @@
         /* Experience Timeline */
         .timeline {
             position: relative;
-            padding-left: 24px;
+            padding-left: 20px;
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.25rem;
         }
 
         .timeline::before {
             content: "";
             position: absolute;
-            left: 4px;
-            top: 18px;
-            bottom: 38px;
+            left: 3.5px;
+            top: 14px;
+            bottom: 28px;
             width: 1px;
             background: var(--border-color);
         }
 
         .job {
             position: relative;
-            padding: 0.45rem 0.65rem;
-            margin: 0 -0.65rem;
+            padding: 0.28rem 0.55rem;
+            margin: 0 -0.55rem;
             border-radius: 6px;
             transition: background-color 0.15s ease, opacity 0.15s ease;
         }
@@ -310,15 +318,15 @@
         .job::before {
             content: "";
             position: absolute;
-            left: calc(-24px + 0.65rem);
-            top: 0.85rem;
-            width: 9px;
-            height: 9px;
+            left: calc(-20px + 0.55rem);
+            top: 0.62rem;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: var(--color-bg);
             border: 1.5px solid var(--border-strong);
             z-index: 1;
-            transition: border-color 0.15s ease, transform 0.15s ease;
+            transition: border-color 0.15s ease;
         }
 
         .job:hover::before {
@@ -328,7 +336,7 @@
         .job.current::before {
             background: var(--color-highlight);
             border-color: var(--color-highlight);
-            box-shadow: 0 0 0 3.5px var(--color-highlight-tint);
+            box-shadow: 0 0 0 3px var(--color-highlight-tint);
         }
 
         .job:not(.current) {
@@ -339,12 +347,12 @@
         .edu-list {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.2rem;
         }
 
         .edu-item {
-            padding: 0.45rem 0.65rem;
-            margin: 0 -0.65rem;
+            padding: 0.26rem 0.55rem;
+            margin: 0 -0.55rem;
             border-radius: 6px;
             transition: background-color 0.15s ease;
         }
@@ -356,16 +364,16 @@
         /* Contact Links */
         .links {
             display: flex;
-            gap: 0.4rem;
+            gap: 0.35rem;
             flex-wrap: wrap;
-            margin-left: -0.45rem;
+            margin-left: -0.4rem;
         }
 
         .links a {
             display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
-            padding: 0.25rem 0.45rem;
+            gap: 0.22rem;
+            padding: 0.2rem 0.4rem;
             border-radius: 5px;
             color: var(--color-text-main);
             font-weight: 550;
@@ -374,8 +382,8 @@
         }
 
         .links a .link-arrow {
-            width: 11px;
-            height: 11px;
+            width: 10.5px;
+            height: 10.5px;
             stroke: currentColor;
             stroke-width: 1.9;
             stroke-linecap: round;
@@ -398,26 +406,24 @@
 
         /* Bottom Tools Dock (Icon-only, no explicit text) */
         .tools-dock {
-            margin-top: 2.25rem;
-            padding-top: 1.25rem;
+            margin-top: 1.5rem;
+            padding-top: 0.9rem;
             border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
-            gap: 0.45rem;
-            flex-wrap: wrap;
         }
 
         .tools-row {
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.4rem;
             margin-left: -8px;
             flex-wrap: wrap;
         }
 
         .tool-link {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             border-radius: 8px;
             border: 1px solid transparent;
             display: inline-flex;
@@ -440,8 +446,8 @@
         }
 
         .tool-link svg {
-            width: 19px;
-            height: 19px;
+            width: 18px;
+            height: 18px;
             fill: none;
             stroke: currentColor;
             stroke-width: 1.75;
@@ -450,17 +456,123 @@
             display: block;
         }
 
-        @media (max-width: 480px) {
-            body {
-                padding: 1.75rem 1.15rem 2.5rem;
+        /* Mobile: fit entire page within a single phone viewport without scrolling */
+        @media (max-width: 540px) {
+            :root {
+                --font-size-base: 12px;
+                --font-size-name: 15px;
+                --font-size-label: 9.5px;
+                --line-height: 1.4;
+                --space-lg: 0.65rem;
+                --space-xl: 0.95rem;
             }
 
-            .item-header {
-                gap: 0.5rem;
+            body {
+                min-height: 100dvh;
+                padding: 0.95rem 1.05rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+            }
+
+            main {
+                flex: 1 0 auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 0.75rem;
+            }
+
+            .header {
+                margin-bottom: 0.85rem;
+                padding-bottom: 0.6rem;
+            }
+
+            .header-subtitle {
+                font-size: 11.5px;
+            }
+
+            #theme-toggle {
+                width: 30px;
+                height: 30px;
+            }
+
+            .section {
+                margin-bottom: 0;
+            }
+
+            .section h2 {
+                margin-bottom: 0.35rem;
+            }
+
+            .timeline {
+                padding-left: 17px;
+                gap: 0.15rem;
+            }
+
+            .timeline::before {
+                left: 3px;
+                top: 11px;
+                bottom: 22px;
+            }
+
+            .job {
+                padding: 0.18rem 0.45rem;
+                margin: 0 -0.45rem;
+            }
+
+            .job::before {
+                left: calc(-17px + 0.45rem);
+                top: 0.48rem;
+                width: 7px;
+                height: 7px;
+            }
+
+            .edu-list {
+                gap: 0.12rem;
+            }
+
+            .edu-item {
+                padding: 0.16rem 0.45rem;
+                margin: 0 -0.45rem;
+            }
+
+            .item-place {
+                margin-left: 0.25rem;
             }
 
             .tools-dock {
-                gap: 0.4rem;
+                margin-top: 0.85rem;
+                padding-top: 0.65rem;
+            }
+
+            .tools-row {
+                width: 100%;
+                justify-content: space-between;
+                margin-left: 0;
+                gap: 0.25rem;
+            }
+
+            .tool-link {
+                width: 34px;
+                height: 34px;
+            }
+        }
+
+        @media (max-width: 540px) and (max-height: 620px) {
+            body {
+                padding: 0.65rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+            }
+
+            .header {
+                margin-bottom: 0.55rem;
+                padding-bottom: 0.45rem;
+            }
+
+            main {
+                gap: 0.45rem;
+            }
+
+            .tools-dock {
+                margin-top: 0.55rem;
+                padding-top: 0.45rem;
             }
         }
     </style>
