@@ -21,10 +21,10 @@
 
     <style>
         :root {
-            --font-size-base: 13.5px;
-            --font-size-name: 16px;
-            --font-size-label: 10.5px;
-            --line-height: 1.5;
+            --font-size-base: 14px;
+            --font-size-name: 17px;
+            --font-size-label: 11px;
+            --line-height: 1.55;
 
             /* Spacing Scale */
             --space-xs: 0.2rem;
@@ -456,20 +456,20 @@
             display: block;
         }
 
-        /* Mobile: fit entire page within a single phone viewport without scrolling */
+        /* Big phone (e.g. 390px–430px+ modern phones): readable sizing, still fits one screen */
         @media (max-width: 540px) {
             :root {
-                --font-size-base: 12px;
-                --font-size-name: 15px;
-                --font-size-label: 9.5px;
-                --line-height: 1.4;
-                --space-lg: 0.65rem;
-                --space-xl: 0.95rem;
+                --font-size-base: 13.5px;
+                --font-size-name: 16.5px;
+                --font-size-label: 10.5px;
+                --line-height: 1.46;
+                --space-lg: 0.75rem;
+                --space-xl: 1.05rem;
             }
 
             body {
                 min-height: 100dvh;
-                padding: 0.95rem 1.05rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+                padding: 1.05rem 1.15rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
             }
 
             main {
@@ -477,12 +477,112 @@
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
-                gap: 0.75rem;
+                gap: 0.85rem;
             }
 
             .header {
-                margin-bottom: 0.85rem;
-                padding-bottom: 0.6rem;
+                margin-bottom: 0.95rem;
+                padding-bottom: 0.7rem;
+            }
+
+            .header-subtitle {
+                font-size: 12.5px;
+            }
+
+            #theme-toggle {
+                width: 32px;
+                height: 32px;
+            }
+
+            .section {
+                margin-bottom: 0;
+            }
+
+            .section h2 {
+                margin-bottom: 0.4rem;
+            }
+
+            .timeline {
+                padding-left: 19px;
+                gap: 0.2rem;
+            }
+
+            .timeline::before {
+                left: 3.5px;
+                top: 13px;
+                bottom: 26px;
+            }
+
+            .job {
+                padding: 0.22rem 0.5rem;
+                margin: 0 -0.5rem;
+            }
+
+            .job::before {
+                left: calc(-19px + 0.5rem);
+                top: 0.56rem;
+                width: 8px;
+                height: 8px;
+            }
+
+            .edu-list {
+                gap: 0.16rem;
+            }
+
+            .edu-item {
+                padding: 0.2rem 0.5rem;
+                margin: 0 -0.5rem;
+            }
+
+            .item-place {
+                margin-left: 0.25rem;
+            }
+
+            .tools-dock {
+                margin-top: 0.95rem;
+                padding-top: 0.75rem;
+            }
+
+            .tools-row {
+                width: 100%;
+                justify-content: space-between;
+                margin-left: 0;
+                gap: 0.25rem;
+            }
+
+            .tool-link {
+                width: 36px;
+                height: 36px;
+            }
+
+            .tool-link svg {
+                width: 19px;
+                height: 19px;
+            }
+        }
+
+        /* Small phone (narrow <=389px or short <=670px viewports like iPhone SE) */
+        @media (max-width: 389px), (max-width: 540px) and (max-height: 670px) {
+            :root {
+                --font-size-base: 12px;
+                --font-size-name: 15px;
+                --font-size-label: 9.5px;
+                --line-height: 1.4;
+                --space-lg: 0.65rem;
+                --space-xl: 0.9rem;
+            }
+
+            body {
+                padding: 0.85rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+            }
+
+            main {
+                gap: 0.6rem;
+            }
+
+            .header {
+                margin-bottom: 0.75rem;
+                padding-bottom: 0.55rem;
             }
 
             .header-subtitle {
@@ -494,17 +594,13 @@
                 height: 30px;
             }
 
-            .section {
-                margin-bottom: 0;
-            }
-
             .section h2 {
-                margin-bottom: 0.35rem;
+                margin-bottom: 0.3rem;
             }
 
             .timeline {
                 padding-left: 17px;
-                gap: 0.15rem;
+                gap: 0.14rem;
             }
 
             .timeline::before {
@@ -514,65 +610,39 @@
             }
 
             .job {
-                padding: 0.18rem 0.45rem;
+                padding: 0.16rem 0.45rem;
                 margin: 0 -0.45rem;
             }
 
             .job::before {
                 left: calc(-17px + 0.45rem);
-                top: 0.48rem;
+                top: 0.46rem;
                 width: 7px;
                 height: 7px;
             }
 
             .edu-list {
-                gap: 0.12rem;
+                gap: 0.1rem;
             }
 
             .edu-item {
-                padding: 0.16rem 0.45rem;
+                padding: 0.15rem 0.45rem;
                 margin: 0 -0.45rem;
             }
 
-            .item-place {
-                margin-left: 0.25rem;
-            }
-
             .tools-dock {
-                margin-top: 0.85rem;
-                padding-top: 0.65rem;
-            }
-
-            .tools-row {
-                width: 100%;
-                justify-content: space-between;
-                margin-left: 0;
-                gap: 0.25rem;
+                margin-top: 0.7rem;
+                padding-top: 0.55rem;
             }
 
             .tool-link {
                 width: 34px;
                 height: 34px;
             }
-        }
 
-        @media (max-width: 540px) and (max-height: 620px) {
-            body {
-                padding: 0.65rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
-            }
-
-            .header {
-                margin-bottom: 0.55rem;
-                padding-bottom: 0.45rem;
-            }
-
-            main {
-                gap: 0.45rem;
-            }
-
-            .tools-dock {
-                margin-top: 0.55rem;
-                padding-top: 0.45rem;
+            .tool-link svg {
+                width: 18px;
+                height: 18px;
             }
         }
     </style>
